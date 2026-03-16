@@ -1,12 +1,13 @@
 # task017-data-layer
 
 **Epic:** EPIC-005 - SystemIntegration
-**Status:** Not Started
+**Status:** Completed
 **Created:** 2026-03-16
+**Finished:** 2026-03-24
 **Branch:** ft/task017-data-layer
 
 ## 📊 Panel de Xestión
-- **Estado:** [ ] Pendente
+- **Estado:** [x] Finalizado
 - **Prioridade:** Alta
 - **Esforzo Estimado:** 4 SP
 
@@ -20,6 +21,6 @@ Implementar a conexión á base de datos relacional de Supabase (PostgreSQL) inx
 4. **Xeración de Código:** Executar o comando `flutter pub run build_runner build --delete-conflicting-outputs` para xerar os ficheiros `.g.dart` e `.freezed.dart` [5].
 
 ## ✅ Criterios de Aceptación
-- [ ] Os DTOs serialízanse correctamente cos datos de Supabase.
-- [ ] As peticións a Supabase fanse verificando previamente o `uid` de Firebase Auth.
-- [ ] Os fallos de rede ou permisos mapeanse correctamente a obxectos `Failure` do core de Pensa [3, 5].
+- [x] Os DTOs serialízanse correctamente cos datos de Supabase.
+- [x] As peticións a Supabase fanse verificando previamente o `uid` de Firebase Auth.
+- [x] Os fallos de rede ou permisos mapeanse correctamente a obxectos `Failure` do core de Pensa [3, 5].
