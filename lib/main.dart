@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
-import 'ui/theme/theme.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-void main() {
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'ui/theme/theme.dart';
+import 'ui/screens/catalog_screen.dart';
+import 'utils/theme_notifier.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Cargar variables de contorno (.env)
+  await dotenv.load(fileName: ".env");
+
+  // Inicializar Supabase
+  await Supabase.initialize(
+    url: dotenv.env['SUPABASE_URL'] ?? '',
+    anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
+  );
+
   runApp(const PensaApp());
 }
 
@@ -10,12 +26,17 @@ class PensaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Pensa Sheet Music',
-      theme: PensaTheme.lightTheme,
-      darkTheme: PensaTheme.darkTheme,
-      themeMode: ThemeMode.system, // Adaptativo (claro/escuro)
-      home: const HomeScreen(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotifier,
+      builder: (_, ThemeMode currentMode, __) {
+        return MaterialApp(
+          title: 'Picado e Fusa',
+          theme: PensaTheme.lightTheme,
+          darkTheme: PensaTheme.darkTheme,
+          themeMode: currentMode,
+          home: const HomeScreen(),
+        );
+      },
     );
   }
 }
@@ -27,8 +48,23 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pensa Sheet Music'),
+        title: const Text('Picado e Fusa'),
         centerTitle: true,
+        actions: [
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: themeNotifier,
+            builder: (context, mode, _) {
+              final isDark = mode == ThemeMode.dark || 
+                (mode == ThemeMode.system && MediaQuery.of(context).platformBrightness == Brightness.dark);
+              return IconButton(
+                icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+                onPressed: () {
+                  themeNotifier.value = isDark ? ThemeMode.light : ThemeMode.dark;
+                },
+              );
+            },
+          ),
+        ],
       ),
       body: Center(
         child: Column(
@@ -51,7 +87,11 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 40),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => const CatalogScreen()),
+                );
+              },
               child: const Text('Explorar Repertorio'),
             ),
           ],

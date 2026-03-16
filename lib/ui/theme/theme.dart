@@ -9,6 +9,7 @@ class PensaTheme {
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
         seedColor: PensaColors.smartBlue,
+        brightness: Brightness.light,
         primary: PensaColors.smartBlue,
         secondary: PensaColors.softCyan,
         surface: PensaColors.surfaceLight,
@@ -23,6 +24,7 @@ class PensaTheme {
       brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(
         seedColor: PensaColors.smartBlue,
+        brightness: Brightness.dark,
         primary: PensaColors.smartBlue,
         secondary: PensaColors.softCyan,
         surface: PensaColors.surfaceDark,

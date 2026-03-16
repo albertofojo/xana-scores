@@ -1,5 +1,5 @@
-name: pensa_sheet_music
-description: "A new Flutter project."
+name: picado_fusa
+description: "Picado e Fusa: Xestor de Partituras Dixitais (Ecosistema Xana)"
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -7,9 +7,18 @@ environment:
   sdk: ^3.11.0
 
 dependencies:
+  dio: ^5.9.2
   flutter:
     sdk: flutter
+  flutter_dotenv: ^6.0.0
   google_fonts: ^8.0.2
+  path_provider: ^2.1.5
+  permission_handler: ^12.0.1
+  share_plus: ^12.0.1
+  supabase_flutter: ^2.12.0
+  web: ^1.1.1
+  webview_flutter: ^4.13.1
+  webview_flutter_web: ^0.2.3+4
 
 dev_dependencies:
   flutter_test:
@@ -18,3 +27,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - .env
+    - assets/web/
+    - assets/audio/bagpipes-kcb.sf2
+

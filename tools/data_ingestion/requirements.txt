@@ -1,0 +1,5 @@
+supabase
+python-dotenv
+music21
+beautifulsoup4
+requests
