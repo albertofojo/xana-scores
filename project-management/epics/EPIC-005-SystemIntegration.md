@@ -36,5 +36,5 @@ Tecnicamente, o reto é cuádruple:
 - [ ] Nunha proba de estrés (simulando ou conectando o MockPulsoRepository [3]), a partitura pódese ler fluída a 60 FPS mentres os datos do Bluetooth actualízanse entre 5 e 10Hz na pantalla [3, 5].
 
 
-- **Status**: NOT_STARTED
-- **Progress**: 0%
+- **Status**: IN_PROGRESS
+- **Progress**: 20%

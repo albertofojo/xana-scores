@@ -1,8 +1,8 @@
 # task016-base-structure
 
 **Epic:** EPIC-005 - SystemIntegration
-**Status:** Not Started
-**Created:** 2026-03-16
+**Status:** Completed
+**Completed:** 2026-03-17
 **Branch:** ft/task016-base-structure
 
 ## 🎯 Objective
@@ -31,7 +31,7 @@ Once the entities are written, run the following command in the terminal of the 
 `flutter pub run build_runner build --delete-conflicting-outputs` [3].
 
 ## ✅ Acceptance Criteria
-- [ ] ALL code, variables, and comments are in English [1].
-- [ ] Folder structure `src/domain` is created [4].
-- [ ] Entities are generated successfully without conflicts using `freezed` [3].
-- [ ] `ISheetMusicRepository` interface correctly uses `Either` for return types [3].
+- [x] ALL code, variables, and comments are in English [1].
+- [x] Folder structure `src/domain` is created [4].
+- [x] Entities are generated successfully without conflicts using `freezed` [3].
+- [x] `ISheetMusicRepository` interface correctly uses `Either` for return types [3].

@@ -5,7 +5,7 @@ Updated: 2026-03-16
 ## In Progress (Current focus)
 
 ### EPIC-005: SystemIntegration
- - [/] [task016-base-structure.md](file:///d:/src/xana/picado-e-fusa/picado_fusa/project-management/tasks/active/EPIC-005/task016-base-structure.md) - Defined and starting
+ - [x] [task016-base-structure.md](file:///d:/src/xana/picado-e-fusa/picado_fusa/project-management/tasks/archive/EPIC-005/task016-base-structure.md) - Completed base domain structure
 
 ## Pending (Next Up)
 
