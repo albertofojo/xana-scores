@@ -12,6 +12,8 @@ abstract class SheetMusic with _$SheetMusic {
     required String authorId,
     required String musicxmlPath,
     required String pdfPath,
+    String? authorName,
+    String? genreName,
   }) = _SheetMusic;
 
   factory SheetMusic.fromJson(Map<String, dynamic> json) =>

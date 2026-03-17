@@ -1,4 +1,5 @@
 import 'dart:js_interop';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:web/web.dart' as web;
 
 void setLocalScore(String xml) {
@@ -6,7 +7,7 @@ void setLocalScore(String xml) {
     web.window.localStorage.setItem('score_to_load', xml);
   } catch (e) {
     // Evitamos erros se o modo incógnito bloquea o localStorage
-    print('Erro ao gardar en localStorage: $e');
+    debugPrint('Erro ao gardar en localStorage: $e');
   }
 }
 
@@ -14,14 +15,14 @@ void setCommand(String command) {
   try {
     web.window.localStorage.setItem('osmd_command', command);
   } catch (e) {
-    print('Erro ao enviar comando: $e');
+    debugPrint('Erro ao enviar comando: $e');
   }
 }
 void setLocalSoundFont(String base64) {
   try {
     web.window.localStorage.setItem('sf2_to_load', base64);
   } catch (e) {
-    print('Erro ao gardar SF2 en localStorage: $e');
+    debugPrint('Erro ao gardar SF2 en localStorage: $e');
   }
 }
 void listenToWebMessages(void Function(String) onMessage) {

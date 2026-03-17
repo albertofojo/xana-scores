@@ -11,7 +11,7 @@ Updated: 2026-03-16
 ## Pending (Next Up)
 
 ### EPIC-005: SystemIntegration
- - [ ] [task018-presentation-layer.md](file:///d:/src/xana/picado-e-fusa/picado_fusa/project-management/tasks/active/EPIC-005/task018-presentation-layer.md)
+  - [/] [task018-presentation-layer.md](file:///d:/src/xana/picado-e-fusa/picado_fusa/project-management/tasks/active/EPIC-005/task018-presentation-layer.md)
  - [ ] [task019-osmd-pulso-integration.md](file:///d:/src/xana/picado-e-fusa/picado_fusa/project-management/tasks/active/EPIC-005/task019-osmd-pulso-integration.md)
  - [ ] [task020-unit-testing.md](file:///d:/src/xana/picado-e-fusa/picado_fusa/project-management/tasks/active/EPIC-005/task020-unit-testing.md)
 

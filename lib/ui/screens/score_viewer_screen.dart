@@ -97,7 +97,7 @@ class _ScoreViewerScreenState extends State<ScoreViewerScreen> {
       final isDark = mode == ThemeMode.dark || 
         (mode == ThemeMode.system && WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark);
       final themeParam = isDark ? 'dark' : 'light';
-      final String assetUrl = Uri.base.origin + '/assets/web/index.html?theme=$themeParam';
+      final String assetUrl = '${Uri.base.origin}/assets/web/index.html?theme=$themeParam';
       _controller.loadRequest(Uri.parse(assetUrl));
     } else {
       _controller.loadFlutterAsset('assets/web/index.html');
@@ -289,7 +289,7 @@ class _ScoreViewerScreenState extends State<ScoreViewerScreen> {
               label: 'COMPARTIR',
               textColor: Colors.white,
               onPressed: () {
-                Share.shareXFiles([XFile(savePath)], text: 'Partitura de ${widget.song.title}');
+                SharePlus.instance.share(ShareParams(files: [XFile(savePath)], text: 'Partitura de ${widget.song.title}'));
               },
             ),
           ),
@@ -346,7 +346,7 @@ class _ScoreViewerScreenState extends State<ScoreViewerScreen> {
               onPressed: () {
                 setState(() => _isLoading = true);
                 if (kIsWeb) {
-                  final String assetUrl = Uri.base.origin + '/assets/web/index.html';
+                  final String assetUrl = '${Uri.base.origin}/assets/web/index.html';
                   _controller.loadRequest(Uri.parse(assetUrl));
                 } else {
                   _controller.reload();
@@ -381,7 +381,7 @@ class _ScoreViewerScreenState extends State<ScoreViewerScreen> {
                   height: 90,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.black.withOpacity(0.4) : Colors.white.withOpacity(0.4),
+                    color: isDark ? Colors.black.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.4),
                     border: Border(
                       top: BorderSide(
                         color: isDark ? Colors.white10 : Colors.black12,
@@ -400,7 +400,7 @@ class _ScoreViewerScreenState extends State<ScoreViewerScreen> {
                               LinearProgressIndicator(
                                 value: _downloadProgress,
                                 backgroundColor: Colors.transparent,
-                                valueColor: AlwaysStoppedAnimation<Color>(PensaColors.softCyan.withOpacity(0.8)),
+                                valueColor: AlwaysStoppedAnimation<Color>(PensaColors.softCyan.withValues(alpha: 0.8)),
                                 minHeight: 2,
                               ),
                             Padding(
@@ -488,7 +488,7 @@ class _ScoreViewerScreenState extends State<ScoreViewerScreen> {
             ),
             if (_isLoading)
               Container(
-                color: theme.scaffoldBackgroundColor.withOpacity(0.8),
+                color: theme.scaffoldBackgroundColor.withValues(alpha: 0.8),
                 child: const Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -528,7 +528,7 @@ class _ScoreViewerScreenState extends State<ScoreViewerScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: isPrimary 
-                        ? PensaColors.smartBlue.withOpacity(0.2)
+                        ? PensaColors.smartBlue.withValues(alpha: 0.2)
                         : Colors.transparent,
                       shape: BoxShape.circle,
                     ),

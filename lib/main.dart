@@ -28,7 +28,7 @@ class PensaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeNotifier,
-      builder: (_, ThemeMode currentMode, __) {
+      builder: (_, ThemeMode currentMode, child) {
         return MaterialApp(
           title: 'Picado e Fusa',
           theme: PensaTheme.lightTheme,

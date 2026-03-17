@@ -1,24 +1,44 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../domain/entities/sheet_music.dart';
 
-part 'sheet_music_dto.freezed.dart';
-part 'sheet_music_dto.g.dart';
+/// Data Transfer Object for SheetMusic, mapping Supabase JSON (including
+/// optional joined tables) to the domain entity.
+class SheetMusicDto {
+  const SheetMusicDto({
+    required this.id,
+    required this.title,
+    required this.genreId,
+    required this.authorId,
+    required this.musicxmlPath,
+    required this.pdfPath,
+    this.authorName,
+    this.genreName,
+  });
 
-@freezed
-abstract class SheetMusicDto with _$SheetMusicDto {
-  const factory SheetMusicDto({
-    required String id,
-    required String title,
-    @JsonKey(name: 'genre_id') required String genreId,
-    @JsonKey(name: 'author_id') required String authorId,
-    @JsonKey(name: 'musicxml_path') required String musicxmlPath,
-    @JsonKey(name: 'pdf_path') required String pdfPath,
-  }) = _SheetMusicDto;
+  final String id;
+  final String title;
+  final String genreId;
+  final String authorId;
+  final String musicxmlPath;
+  final String pdfPath;
+  final String? authorName;
+  final String? genreName;
 
-  const SheetMusicDto._();
+  factory SheetMusicDto.fromJson(Map<String, dynamic> json) {
+    // Extract optional joined table data
+    final authorData = json['authors_compilers'];
+    final genreData = json['genres'];
 
-  factory SheetMusicDto.fromJson(Map<String, dynamic> json) =>
-      _$SheetMusicDtoFromJson(json);
+    return SheetMusicDto(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      genreId: json['genre_id'] as String,
+      authorId: json['author_id'] as String,
+      musicxmlPath: json['musicxml_path'] as String,
+      pdfPath: json['pdf_path'] as String,
+      authorName: authorData is Map ? authorData['name'] as String? : null,
+      genreName: genreData is Map ? genreData['name'] as String? : null,
+    );
+  }
 
   factory SheetMusicDto.fromDomain(SheetMusic domain) => SheetMusicDto(
         id: domain.id,
@@ -27,10 +47,19 @@ abstract class SheetMusicDto with _$SheetMusicDto {
         authorId: domain.authorId,
         musicxmlPath: domain.musicxmlPath,
         pdfPath: domain.pdfPath,
+        authorName: domain.authorName,
+        genreName: domain.genreName,
       );
-}
 
-extension SheetMusicDtoX on SheetMusicDto {
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'genre_id': genreId,
+        'author_id': authorId,
+        'musicxml_path': musicxmlPath,
+        'pdf_path': pdfPath,
+      };
+
   SheetMusic toDomain() => SheetMusic(
         id: id,
         title: title,
@@ -38,5 +67,7 @@ extension SheetMusicDtoX on SheetMusicDto {
         authorId: authorId,
         musicxmlPath: musicxmlPath,
         pdfPath: pdfPath,
+        authorName: authorName,
+        genreName: genreName,
       );
 }

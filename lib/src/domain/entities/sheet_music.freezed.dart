@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SheetMusic {
 
- String get id; String get title; String get genreId; String get authorId; String get musicxmlPath; String get pdfPath;
+ String get id; String get title; String get genreId; String get authorId; String get musicxmlPath; String get pdfPath; String? get authorName; String? get genreName;
 /// Create a copy of SheetMusic
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $SheetMusicCopyWith<SheetMusic> get copyWith => _$SheetMusicCopyWithImpl<SheetMu
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SheetMusic&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.genreId, genreId) || other.genreId == genreId)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.musicxmlPath, musicxmlPath) || other.musicxmlPath == musicxmlPath)&&(identical(other.pdfPath, pdfPath) || other.pdfPath == pdfPath));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SheetMusic&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.genreId, genreId) || other.genreId == genreId)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.musicxmlPath, musicxmlPath) || other.musicxmlPath == musicxmlPath)&&(identical(other.pdfPath, pdfPath) || other.pdfPath == pdfPath)&&(identical(other.authorName, authorName) || other.authorName == authorName)&&(identical(other.genreName, genreName) || other.genreName == genreName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,genreId,authorId,musicxmlPath,pdfPath);
+int get hashCode => Object.hash(runtimeType,id,title,genreId,authorId,musicxmlPath,pdfPath,authorName,genreName);
 
 @override
 String toString() {
-  return 'SheetMusic(id: $id, title: $title, genreId: $genreId, authorId: $authorId, musicxmlPath: $musicxmlPath, pdfPath: $pdfPath)';
+  return 'SheetMusic(id: $id, title: $title, genreId: $genreId, authorId: $authorId, musicxmlPath: $musicxmlPath, pdfPath: $pdfPath, authorName: $authorName, genreName: $genreName)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $SheetMusicCopyWith<$Res>  {
   factory $SheetMusicCopyWith(SheetMusic value, $Res Function(SheetMusic) _then) = _$SheetMusicCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String genreId, String authorId, String musicxmlPath, String pdfPath
+ String id, String title, String genreId, String authorId, String musicxmlPath, String pdfPath, String? authorName, String? genreName
 });
 
 
@@ -65,7 +65,7 @@ class _$SheetMusicCopyWithImpl<$Res>
 
 /// Create a copy of SheetMusic
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? genreId = null,Object? authorId = null,Object? musicxmlPath = null,Object? pdfPath = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? genreId = null,Object? authorId = null,Object? musicxmlPath = null,Object? pdfPath = null,Object? authorName = freezed,Object? genreName = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -73,7 +73,9 @@ as String,genreId: null == genreId ? _self.genreId : genreId // ignore: cast_nul
 as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
 as String,musicxmlPath: null == musicxmlPath ? _self.musicxmlPath : musicxmlPath // ignore: cast_nullable_to_non_nullable
 as String,pdfPath: null == pdfPath ? _self.pdfPath : pdfPath // ignore: cast_nullable_to_non_nullable
-as String,
+as String,authorName: freezed == authorName ? _self.authorName : authorName // ignore: cast_nullable_to_non_nullable
+as String?,genreName: freezed == genreName ? _self.genreName : genreName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String genreId,  String authorId,  String musicxmlPath,  String pdfPath)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String genreId,  String authorId,  String musicxmlPath,  String pdfPath,  String? authorName,  String? genreName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SheetMusic() when $default != null:
-return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxmlPath,_that.pdfPath);case _:
+return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxmlPath,_that.pdfPath,_that.authorName,_that.genreName);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxml
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String genreId,  String authorId,  String musicxmlPath,  String pdfPath)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String genreId,  String authorId,  String musicxmlPath,  String pdfPath,  String? authorName,  String? genreName)  $default,) {final _that = this;
 switch (_that) {
 case _SheetMusic():
-return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxmlPath,_that.pdfPath);case _:
+return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxmlPath,_that.pdfPath,_that.authorName,_that.genreName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxml
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String genreId,  String authorId,  String musicxmlPath,  String pdfPath)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String genreId,  String authorId,  String musicxmlPath,  String pdfPath,  String? authorName,  String? genreName)?  $default,) {final _that = this;
 switch (_that) {
 case _SheetMusic() when $default != null:
-return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxmlPath,_that.pdfPath);case _:
+return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxmlPath,_that.pdfPath,_that.authorName,_that.genreName);case _:
   return null;
 
 }
@@ -214,7 +216,7 @@ return $default(_that.id,_that.title,_that.genreId,_that.authorId,_that.musicxml
 @JsonSerializable()
 
 class _SheetMusic implements SheetMusic {
-  const _SheetMusic({required this.id, required this.title, required this.genreId, required this.authorId, required this.musicxmlPath, required this.pdfPath});
+  const _SheetMusic({required this.id, required this.title, required this.genreId, required this.authorId, required this.musicxmlPath, required this.pdfPath, this.authorName, this.genreName});
   factory _SheetMusic.fromJson(Map<String, dynamic> json) => _$SheetMusicFromJson(json);
 
 @override final  String id;
@@ -223,6 +225,8 @@ class _SheetMusic implements SheetMusic {
 @override final  String authorId;
 @override final  String musicxmlPath;
 @override final  String pdfPath;
+@override final  String? authorName;
+@override final  String? genreName;
 
 /// Create a copy of SheetMusic
 /// with the given fields replaced by the non-null parameter values.
@@ -237,16 +241,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SheetMusic&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.genreId, genreId) || other.genreId == genreId)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.musicxmlPath, musicxmlPath) || other.musicxmlPath == musicxmlPath)&&(identical(other.pdfPath, pdfPath) || other.pdfPath == pdfPath));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SheetMusic&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.genreId, genreId) || other.genreId == genreId)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.musicxmlPath, musicxmlPath) || other.musicxmlPath == musicxmlPath)&&(identical(other.pdfPath, pdfPath) || other.pdfPath == pdfPath)&&(identical(other.authorName, authorName) || other.authorName == authorName)&&(identical(other.genreName, genreName) || other.genreName == genreName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,genreId,authorId,musicxmlPath,pdfPath);
+int get hashCode => Object.hash(runtimeType,id,title,genreId,authorId,musicxmlPath,pdfPath,authorName,genreName);
 
 @override
 String toString() {
-  return 'SheetMusic(id: $id, title: $title, genreId: $genreId, authorId: $authorId, musicxmlPath: $musicxmlPath, pdfPath: $pdfPath)';
+  return 'SheetMusic(id: $id, title: $title, genreId: $genreId, authorId: $authorId, musicxmlPath: $musicxmlPath, pdfPath: $pdfPath, authorName: $authorName, genreName: $genreName)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$SheetMusicCopyWith<$Res> implements $SheetMusicCopyWith<$
   factory _$SheetMusicCopyWith(_SheetMusic value, $Res Function(_SheetMusic) _then) = __$SheetMusicCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String genreId, String authorId, String musicxmlPath, String pdfPath
+ String id, String title, String genreId, String authorId, String musicxmlPath, String pdfPath, String? authorName, String? genreName
 });
 
 
@@ -274,7 +278,7 @@ class __$SheetMusicCopyWithImpl<$Res>
 
 /// Create a copy of SheetMusic
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? genreId = null,Object? authorId = null,Object? musicxmlPath = null,Object? pdfPath = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? genreId = null,Object? authorId = null,Object? musicxmlPath = null,Object? pdfPath = null,Object? authorName = freezed,Object? genreName = freezed,}) {
   return _then(_SheetMusic(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -282,7 +286,9 @@ as String,genreId: null == genreId ? _self.genreId : genreId // ignore: cast_nul
 as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
 as String,musicxmlPath: null == musicxmlPath ? _self.musicxmlPath : musicxmlPath // ignore: cast_nullable_to_non_nullable
 as String,pdfPath: null == pdfPath ? _self.pdfPath : pdfPath // ignore: cast_nullable_to_non_nullable
-as String,
+as String,authorName: freezed == authorName ? _self.authorName : authorName // ignore: cast_nullable_to_non_nullable
+as String?,genreName: freezed == genreName ? _self.genreName : genreName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

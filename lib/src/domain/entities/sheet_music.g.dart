@@ -13,6 +13,8 @@ _SheetMusic _$SheetMusicFromJson(Map<String, dynamic> json) => _SheetMusic(
   authorId: json['authorId'] as String,
   musicxmlPath: json['musicxmlPath'] as String,
   pdfPath: json['pdfPath'] as String,
+  authorName: json['authorName'] as String?,
+  genreName: json['genreName'] as String?,
 );
 
 Map<String, dynamic> _$SheetMusicToJson(_SheetMusic instance) =>
@@ -23,4 +25,6 @@ Map<String, dynamic> _$SheetMusicToJson(_SheetMusic instance) =>
       'authorId': instance.authorId,
       'musicxmlPath': instance.musicxmlPath,
       'pdfPath': instance.pdfPath,
+      'authorName': instance.authorName,
+      'genreName': instance.genreName,
     };
