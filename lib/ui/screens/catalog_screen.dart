@@ -464,7 +464,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
           
           _buildFilterSection('Xénero', 
             DropdownButtonFormField<String>(
-              value: _genreId,
+              initialValue: _genreId,
               isExpanded: true,
               hint: const Text('Calquera xénero'),
               decoration: _inputDecoration(isDark),
@@ -480,7 +480,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
           
           _buildFilterSection('Autor / Compilador', 
             DropdownButtonFormField<String>(
-              value: _authorId,
+              initialValue: _authorId,
               isExpanded: true,
               hint: const Text('Calquera autor'),
               decoration: _inputDecoration(isDark),
