@@ -37,4 +37,4 @@ Tecnicamente, o reto é cuádruple:
 
 
 - **Status**: IN_PROGRESS
-- **Progress**: 20%
+- **Progress**: 60% (task016 ✓ base structure, task017 ✓ data layer, task018 ✓ presentation layer, task019 ✓ tests & performance)

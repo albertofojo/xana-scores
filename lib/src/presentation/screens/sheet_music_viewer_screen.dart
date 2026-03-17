@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -51,8 +51,8 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
 
   Future<void> _loadData() async {
     final repo = ref.read(sheetMusicRepositoryProvider);
-    
-    // Load XML and SF2 in parallel
+
+    // Load raw XML content and SF2 in parallel
     final results = await Future.wait([
       repo.getContent(widget.sheetMusic.musicxmlPath),
       repo.getSoundFont(),
@@ -60,7 +60,11 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
 
     results[0].fold(
       (l) => _showError('Error loading score: $l'),
-      (r) => setState(() => _musicXmlContent = r),
+      (r) async {
+        // Sanitise XML in a background isolate → keeps main thread at 60 FPS
+        final sanitized = await compute(_sanitizeXml, r);
+        if (mounted) setState(() => _musicXmlContent = sanitized);
+      },
     );
 
     results[1].fold(
@@ -69,6 +73,12 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
     );
 
     _initWebView();
+  }
+
+  /// Pure top-level function required by [compute] — runs in a separate isolate.
+  /// Escapes single quotes and strips newlines so the XML is safe to embed in JS.
+  static String _sanitizeXml(String raw) {
+    return raw.replaceAll("'", "\\'").replaceAll('\n', '');
   }
 
   void _initWebView() {
@@ -104,7 +114,8 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
     if (!mounted || _musicXmlContent == null) return;
     setState(() => _isLoading = false);
 
-    final String sanitizedXml = _musicXmlContent!.replaceAll("'", "\\'").replaceAll("\n", "");
+    // XML is already sanitised (done in the compute() isolate at load time)
+    final String sanitizedXml = _musicXmlContent!;
 
     if (kIsWeb) {
       setLocalScore(sanitizedXml);
