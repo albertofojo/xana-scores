@@ -119,7 +119,7 @@ class SupabaseSheetMusicRepository implements ISheetMusicRepository {
   @override
   Future<Either<Failure, String>> getSoundFont() async {
     try {
-      final ByteData data = await rootBundle.load('assets/audio/bagpipes-kcb.sf2');
+      final ByteData data = await rootBundle.load('packages/picado_fusa/assets/audio/bagpipes-kcb.sf2');
       final Uint8List bytes = data.buffer.asUint8List();
       return right(base64Encode(bytes));
     } catch (e) {

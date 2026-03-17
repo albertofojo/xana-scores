@@ -22,6 +22,8 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
   String? _musicXmlContent;
   String? _sf2Base64;
   double _playbackSpeed = 1.0;
+  bool _isDarkMode = false;
+
 
   @override
   void initState() {
@@ -38,15 +40,25 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
         },
       );
     } else {
+      clearWebBridge();
       listenToWebMessages((message) {
         _handleJSMessage(message);
-      });
-      Future.delayed(const Duration(milliseconds: 1000), () {
-        if (mounted) _onOSMDReady();
       });
     }
 
     _loadData();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (isDark != _isDarkMode) {
+      setState(() {
+        _isDarkMode = isDark;
+      });
+      _sendCommand(_isDarkMode ? 'setTheme:dark' : 'setTheme:light');
+    }
   }
 
   Future<void> _loadData() async {
@@ -83,10 +95,12 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
 
   void _initWebView() {
     if (kIsWeb) {
-      final String assetUrl = '${Uri.base.origin}/assets/web/index.html';
+      final theme = Theme.of(context).brightness == Brightness.dark ? 'dark' : 'light';
+      final String assetUrl = '${Uri.base.origin}/assets/packages/picado_fusa/assets/web/index.html?theme=$theme';
       _controller.loadRequest(Uri.parse(assetUrl));
     } else {
-      _controller.loadFlutterAsset('assets/web/index.html');
+      // On mobile, use the package prefix
+      _controller.loadFlutterAsset('packages/picado_fusa/assets/web/index.html');
     }
   }
 
@@ -94,7 +108,10 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
     if (!mounted) return;
     if (message == 'OSMD_READY') {
       _onOSMDReady();
+      // Sincronizar tema ao estar listo
+      _sendCommand(_isDarkMode ? 'setTheme:dark' : 'setTheme:light');
     } else if (message == 'PLAYBACK_FINISHED') {
+
       setState(() => _isPlaying = false);
     }
   }
@@ -143,12 +160,10 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
 
   void _updatePlaybackSpeed(double speed) {
     setState(() => _playbackSpeed = speed);
-    if (kIsWeb) {
-      setCommand('speed:$speed');
-    } else {
-      _controller.runJavaScript("handleCommand('speed:$speed')");
-    }
+    _sendCommand('setSpeed:$speed');
   }
+
+
 
   void _showError(String message) {
     if (!mounted) return;
@@ -160,63 +175,108 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0E14),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: _isDarkMode ? const Color(0xFF0A0E14) : Colors.white,
         elevation: 0,
+        iconTheme: IconThemeData(color: _isDarkMode ? Colors.white : Colors.black),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(widget.sheetMusic.title, style: const TextStyle(fontSize: 16)),
             Text(
-              '${widget.sheetMusic.authorName ?? "Unknown"} • ${widget.sheetMusic.genreName ?? "Trad"}',
-              style: const TextStyle(fontSize: 12, color: Colors.white70),
+              widget.sheetMusic.title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: _isDarkMode ? Colors.white : Colors.black,
+              ),
+            ),
+            Text(
+              [
+                widget.sheetMusic.authorName,
+                widget.sheetMusic.genreName,
+              ].whereType<String>().where((s) => s.isNotEmpty && s.toLowerCase() != 'unknown').join(' — '),
+              style: TextStyle(
+                fontSize: 12, 
+                color: _isDarkMode ? Colors.white70 : Colors.black54,
+              ),
             ),
           ],
         ),
       ),
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              Expanded(child: WebViewWidget(controller: _controller)),
-              _buildControls(),
-            ],
-          ),
-          if (_isLoading)
-            const Center(child: CircularProgressIndicator(color: Color(0xFF00D2FF))),
-        ],
+      body: Container(
+        color: _isDarkMode ? const Color(0xFF0A0E14) : Colors.white,
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                Expanded(child: WebViewWidget(controller: _controller)),
+                _buildControls(),
+              ],
+            ),
+            if (_isLoading)
+              const Center(child: CircularProgressIndicator(color: Color(0xFF00D2FF))),
+          ],
+        ),
       ),
     );
   }
 
+
   Widget _buildControls() {
+    final themeColor = _isDarkMode ? const Color(0xFF00D2FF) : const Color(0xFF007BFF);
+    final bgColor = _isDarkMode ? const Color(0xFF252D37) : Colors.white;
+    final textColor = _isDarkMode ? Colors.white70 : Colors.black87;
+
     return Container(
-      height: 100,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+      height: 64,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        border: const Border(top: BorderSide(color: Colors.white10)),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(
+          color: _isDarkMode ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
+          width: 0.5,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          IconButton(
-            icon: const Icon(Icons.zoom_out, color: Color(0xFF00D2FF)),
-            onPressed: () => _sendCommand('zoomOut'),
+          _ControlAction(
+            icon: Icons.zoom_out_rounded,
+            label: 'Reducir',
+            color: themeColor,
+            isDark: _isDarkMode,
+            size: 24,
+            onTap: () => _sendCommand('zoomOut'),
           ),
-          IconButton(
-            icon: const Icon(Icons.center_focus_strong, color: Color(0xFF00D2FF)),
-            onPressed: () => _sendCommand('resetZoom'),
+          _ControlAction(
+            icon: Icons.zoom_in_rounded,
+            label: 'Aumentar',
+            color: themeColor,
+            isDark: _isDarkMode,
+            size: 24,
+            onTap: () => _sendCommand('zoomIn'),
           ),
-          IconButton(
-            icon: const Icon(Icons.zoom_in, color: Color(0xFF00D2FF)),
-            onPressed: () => _sendCommand('zoomIn'),
+          VerticalDivider(
+            width: 1, 
+            indent: 16, 
+            endIndent: 16,
+            color: _isDarkMode ? Colors.white12 : Colors.black12,
           ),
-          const VerticalDivider(),
-          IconButton(
-            icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, color: const Color(0xFF00D2FF), size: 32),
-            onPressed: () {
+          _ControlAction(
+            icon: _isPlaying ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
+            label: _isPlaying ? 'Pausa' : 'Tocar',
+            color: themeColor,
+            isDark: _isDarkMode,
+            size: 40,
+            onTap: () {
               if (_isPlaying) {
                 _sendCommand('pause');
               } else {
@@ -225,27 +285,84 @@ class _SheetMusicViewerScreenState extends ConsumerState<SheetMusicViewerScreen>
               setState(() => _isPlaying = !_isPlaying);
             },
           ),
-          IconButton(
-            icon: const Icon(Icons.stop, color: Colors.redAccent),
-            onPressed: () {
+          _ControlAction(
+            icon: Icons.replay_circle_filled_rounded,
+            label: 'Reiniciar',
+            color: themeColor.withOpacity(0.8),
+            isDark: _isDarkMode,
+            size: 32,
+            onTap: () {
               _sendCommand('stop');
               setState(() => _isPlaying = false);
             },
           ),
-          const VerticalDivider(),
+          VerticalDivider(
+            width: 1, 
+            indent: 16, 
+            endIndent: 16,
+            color: _isDarkMode ? Colors.white12 : Colors.black12,
+          ),
           PopupMenuButton<double>(
             initialValue: _playbackSpeed,
-            icon: const Icon(Icons.speed, color: Color(0xFF00D2FF)),
+            offset: const Offset(0, -260),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.speed_rounded, color: themeColor, size: 24),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${_playbackSpeed.toStringAsFixed(1)}x',
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             onSelected: _updatePlaybackSpeed,
-            itemBuilder: (context) => [
-              0.5, 0.75, 1.0, 1.25, 1.5, 2.0
-            ].map((speed) => PopupMenuItem(
-              value: speed,
-              child: Text('${speed}x', style: const TextStyle(color: Colors.white)),
-            )).toList(),
-            color: const Color(0xFF161B22),
+            itemBuilder: (context) => [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+                .map((speed) => PopupMenuItem(
+                      value: speed,
+                      child: Text('${speed}x', style: TextStyle(color: _isDarkMode ? Colors.white : Colors.black)),
+                    ))
+                .toList(),
+            color: _isDarkMode ? const Color(0xFF252D37) : Colors.white,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ControlAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color color;
+  final double size;
+  final bool isDark;
+
+  const _ControlAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    required this.color,
+    required this.isDark,
+    this.size = 24,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Icon(icon, color: color, size: size),
       ),
     );
   }

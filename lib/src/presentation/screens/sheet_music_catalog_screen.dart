@@ -43,16 +43,22 @@ class _SheetMusicCatalogScreenState extends ConsumerState<SheetMusicCatalogScree
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(sheetMusicNotifierProvider);
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0E14), // Dark background matching Pensa theme
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Sheet Music Catalog', style: TextStyle(color: Colors.white)),
+        title: Text(
+          'Sheet Music Catalog',
+          style: TextStyle(color: theme.colorScheme.onSurface),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        iconTheme: IconThemeData(color: theme.colorScheme.onSurface),
         actions: [
           IconButton(
-            icon: const Icon(Icons.filter_list, color: Colors.white),
+            icon: const Icon(Icons.filter_list),
             onPressed: () => _showFilterBottomSheet(context),
           ),
         ],
@@ -64,13 +70,15 @@ class _SheetMusicCatalogScreenState extends ConsumerState<SheetMusicCatalogScree
             child: TextField(
               controller: _searchController,
               onChanged: (_) => _onSearch(),
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: theme.colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: 'Search songs...',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
-                prefixIcon: const Icon(Icons.search, color: Colors.white),
+                hintStyle: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                prefixIcon: Icon(Icons.search, color: theme.colorScheme.primary),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.1),
+                fillColor: isDarkMode 
+                    ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
+                    : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -80,7 +88,7 @@ class _SheetMusicCatalogScreenState extends ConsumerState<SheetMusicCatalogScree
           ),
           Expanded(
             child: state.isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF00D2FF)))
+                ? const Center(child: CircularProgressIndicator())
                 : state.failure != null
                     ? Center(child: Text(state.failure!.toString(), style: const TextStyle(color: Colors.red)))
                     : ListView.builder(
@@ -90,6 +98,7 @@ class _SheetMusicCatalogScreenState extends ConsumerState<SheetMusicCatalogScree
                           final item = state.catalog[index];
                           return _SongCard(
                             item: item,
+                            isDarkMode: isDarkMode,
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -108,9 +117,10 @@ class _SheetMusicCatalogScreenState extends ConsumerState<SheetMusicCatalogScree
   }
 
   void _showFilterBottomSheet(BuildContext context) {
+    final theme = Theme.of(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF161B22),
+      backgroundColor: theme.colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -135,23 +145,49 @@ class _SheetMusicCatalogScreenState extends ConsumerState<SheetMusicCatalogScree
 class _SongCard extends StatelessWidget {
   final SheetMusic item;
   final VoidCallback onTap;
+  final bool isDarkMode;
 
-  const _SongCard({required this.item, required this.onTap});
+  const _SongCard({
+    required this.item, 
+    required this.onTap,
+    required this.isDarkMode,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    
     return Card(
-      color: Colors.white.withValues(alpha: 0.05),
+      elevation: isDarkMode ? 0 : 1,
+      color: isDarkMode 
+          ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
+          : theme.colorScheme.surface,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: isDarkMode 
+              ? Colors.white.withValues(alpha: 0.05) 
+              : Colors.black.withValues(alpha: 0.05),
+        ),
+      ),
       child: ListTile(
         onTap: onTap,
-        title: Text(item.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        subtitle: Text(
-          '${item.genreName ?? "Unknown Genre"} • ${item.authorName ?? "Unknown Author"}',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+        title: Text(
+          item.title, 
+          style: TextStyle(
+            color: theme.colorScheme.onSurface, 
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        trailing: const Icon(Icons.chevron_right, color: Color(0xFF00D2FF)),
+        subtitle: Text(
+          [
+            item.genreName,
+            item.authorName,
+          ].whereType<String>().where((s) => s.isNotEmpty && s.toLowerCase() != 'unknown').join(' • '),
+          style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        trailing: Icon(Icons.chevron_right, color: theme.colorScheme.primary),
       ),
     );
   }

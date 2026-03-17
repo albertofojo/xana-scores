@@ -16,8 +16,8 @@ class SheetMusicDto {
 
   final String id;
   final String title;
-  final String genreId;
-  final String authorId;
+  final String? genreId;
+  final String? authorId;
   final String musicxmlPath;
   final String pdfPath;
   final String? authorName;
@@ -29,12 +29,12 @@ class SheetMusicDto {
     final genreData = json['genres'];
 
     return SheetMusicDto(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      genreId: json['genre_id'] as String,
-      authorId: json['author_id'] as String,
-      musicxmlPath: json['musicxml_path'] as String,
-      pdfPath: json['pdf_path'] as String,
+      id: (json['id'] ?? '') as String,
+      title: (json['title'] ?? '') as String,
+      genreId: json['genre_id'] as String?,
+      authorId: json['author_id'] as String?,
+      musicxmlPath: (json['musicxml_path'] ?? '') as String,
+      pdfPath: (json['pdf_path'] ?? '') as String,
       authorName: authorData is Map ? authorData['name'] as String? : null,
       genreName: genreData is Map ? genreData['name'] as String? : null,
     );
@@ -63,8 +63,8 @@ class SheetMusicDto {
   SheetMusic toDomain() => SheetMusic(
         id: id,
         title: title,
-        genreId: genreId,
-        authorId: authorId,
+        genreId: genreId ?? '',
+        authorId: authorId ?? '',
         musicxmlPath: musicxmlPath,
         pdfPath: pdfPath,
         authorName: authorName,

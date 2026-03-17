@@ -25,6 +25,15 @@ void setLocalSoundFont(String base64) {
     debugPrint('Erro ao gardar SF2 en localStorage: $e');
   }
 }
+void clearWebBridge() {
+  try {
+    web.window.localStorage.removeItem('score_to_load');
+    web.window.localStorage.removeItem('osmd_command');
+    web.window.localStorage.removeItem('sf2_to_load');
+  } catch (e) {
+    debugPrint('Erro ao limpar bridge: $e');
+  }
+}
 void listenToWebMessages(void Function(String) onMessage) {
   web.window.addEventListener('message', (web.MessageEvent event) {
     final data = event.data;

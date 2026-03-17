@@ -35,41 +35,27 @@
             background-color: transparent;
         }
 
-        #status-container {
-            position: fixed;
-            top: 10px;
-            right: 10px;
-            background: rgba(var(--bg-rgb, 255, 255, 255), 0.8);
-            backdrop-filter: blur(10px);
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 11px;
-            border: 1px solid var(--accent-color);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--accent-color);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
         #status {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             text-align: center;
             color: var(--accent-color);
-            padding: 40px 20px;
+            padding: 20px;
+            background: var(--bg-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            z-index: 2000;
+            display: none;
         }
     </style>
 </head>
 
 <body>
-    <div id="status-container">
-        <span id="status-icon">♪</span>
-        <span id="audio-status">Audio: Desconectado</span>
-    </div>
-
     <div id="status">
-        <h2 style="margin-bottom: 4px;">🪗 Motor Listo</h2>
-        <p style="margin-top: 0; color: #666;">Infraestrutura da Tarefa 009 activada.<br>Cargando partitura e audio...
+        <h2 style="margin-bottom: 4px; display: none;" id="status-title">🪗 Motor Listo</h2>
+        <p style="margin-top: 0; color: #666;" id="status-desc">Cargando partitura e audio...
         </p>
     </div>
     <div id="osmd-container"></div>
@@ -81,66 +67,46 @@
         var container = document.getElementById("osmd-container");
 
         function updateAudioStatus(text, type) {
-            const statusEl = document.getElementById("audio-status");
-            statusEl.innerText = "Audio: " + text;
-            if (type === 'ready') statusEl.style.color = 'green';
-            if (type === 'error') statusEl.style.color = 'red';
-            if (type === 'loading') statusEl.style.color = 'orange';
+            console.log("Audio Status [" + type + "]: " + text);
         }
 
         async function initAudio(retries = 10) {
             try {
-                updateAudioStatus("Inicializando...", "loading");
-
                 // Depuración de globais
-                console.log("Checking window globals for AudioPlayer...");
                 const Constructor = window.OsmdAudioPlayer ||
                     (window.osmdAudioPlayer && window.osmdAudioPlayer.OsmdAudioPlayer) ||
                     window.osmdAudioPlayer;
 
                 if (!Constructor) {
                     if (retries > 0) {
-                        console.log(`AudioPlayer not found, retrying in 500ms... (${retries} left). Globals:`, Object.keys(window).filter(k => k.toLowerCase().includes('audio')));
                         setTimeout(() => initAudio(retries - 1), 500);
                         return;
                     }
-                    throw new Error("OsmdAudioPlayer constructor not found in window. Verify CDN link.");
+                    throw new Error("OsmdAudioPlayer constructor not found");
                 }
 
                 audioPlayer = new Constructor();
                 console.log("AudioPlayer instance created successfully!");
-
-                // Eventos de estado (Tarefa 011)
-                audioPlayer.on("iteration", () => {
-                    // Opcional: poderíamos enviar o progreso a Flutter aquí
-                });
 
                 audioPlayer.on("stateChange", (newState) => {
                     if (newState === 'STOPPED') {
                         notifyFlutter("PLAYBACK_FINISHED");
                     }
                 });
-
-                updateAudioStatus("Listo", "ready");
             } catch (e) {
                 console.error("Error initializing AudioPlayer:", e);
-                updateAudioStatus("Erro: " + e.message, "error");
             }
         }
 
         function notifyFlutter(message) {
             console.log("Notifying Flutter:", message);
-            // Flutter Web (postMessage)
             if (window.parent) {
                 window.parent.postMessage(message, "*");
             }
-            // Flutter Móbil (JavascriptChannel)
             if (window.FlutterBridge) {
                 window.FlutterBridge.postMessage(message);
             }
         }
-
-
 
         function setTheme(mode) {
             currentTheme = mode;
@@ -171,7 +137,6 @@
 
         function handleCommand(command) {
             if (!osmd) {
-                // Se recibimos un tema antes de que OSMD estea listo, gardámolo
                 if (command.startsWith('setTheme:')) {
                     const mode = command.split(':')[1];
                     setTheme(mode);
@@ -189,32 +154,27 @@
             } else if (command === 'resetZoom') {
                 osmd.Zoom = 1.0;
                 osmd.render();
-            } else if (command === 'nextPage') {
-                window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' });
-            } else if (command === 'prevPage') {
-                window.scrollBy({ top: -window.innerHeight * 0.8, behavior: 'smooth' });
-            } else if (command === 'play' || command === 'startPlayback') {
+            } else if (command === 'play') {
                 if (audioPlayer) {
-                    // Desbloqueo de AudioContext (User Gesture workaround)
                     if (audioPlayer.context && audioPlayer.context.state === 'suspended') {
                         audioPlayer.context.resume();
                     }
                     audioPlayer.play();
                 }
-            } else if (command === 'pause' || command === 'pausePlayback') {
+            } else if (command === 'pause') {
                 if (audioPlayer) audioPlayer.pause();
-            } else if (command === 'stop' || command === 'stopPlayback') {
+            } else if (command === 'stop') {
                 if (audioPlayer) {
                     audioPlayer.stop();
-                    if (osmd.cursor) {
-                        osmd.cursor.reset();
-                    }
+                    if (osmd.cursor) osmd.cursor.reset();
                 }
             } else if (command.startsWith('setSpeed:')) {
                 const speed = parseFloat(command.split(':')[1]);
+                lastSetSpeed = speed;
                 if (audioPlayer) {
                     console.log("Setting playback speed to:", speed);
                     audioPlayer.playbackSpeed = speed;
+                    if (audioPlayer.updatePlaybackSpeed) audioPlayer.updatePlaybackSpeed(speed);
                 }
             } else if (command.startsWith('setTheme:')) {
                 const mode = command.split(':')[1];
@@ -232,11 +192,11 @@
                     followRepetitions: true,
                     iterateRepeats: true 
                 });
-                // NOVO: Detectar tema inicial desde a URL (Prioridade máxima)
+
+                // Detect theme initial from URL
                 const urlParams = new URLSearchParams(window.location.search);
                 const themeParam = urlParams.get('theme');
                 if (themeParam) {
-                    console.log("Initial theme from URL:", themeParam);
                     setTheme(themeParam);
                 } else {
                     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -244,80 +204,54 @@
                     }
                 }
 
-                // Limpar transicións se houbera algunha pendente
-                document.body.style.transition = 'none';
-
-                // Inicializar Audio
+                // Initial Audio
                 initAudio();
 
-                // Responsividade: Redebuxar ao cambiar o tamaño
                 window.addEventListener("resize", function () {
-                    if (osmd) {
-                        osmd.render();
-                    }
+                    if (osmd) osmd.render();
                 });
 
-                // TACE (Tarefa 010): Seguimento do cursor para o auto-scroll
                 setInterval(() => {
                     if (osmd && osmd.cursor && audioPlayer && (audioPlayer.state === 'PLAYING')) {
                         followCursor();
                     }
                 }, 200);
 
-                // Escoitar mensaxes de Flutter para o Web (loadScore via postMessage)
+                // Message listening
                 window.addEventListener("message", function (event) {
                     if (event.data && typeof event.data === 'string') {
                         if (event.data.startsWith('loadScore:')) {
-                            const xmlString = event.data.substring(10);
-                            loadScore(xmlString);
+                            loadScore(event.data.substring(10));
                         } else if (event.data.startsWith('loadSF2:')) {
-                            const sf2Base64 = event.data.substring(8);
-                            loadSoundFont(sf2Base64);
+                            loadSoundFont(event.data.substring(8));
                         } else if (event.data.startsWith('cmd:')) {
                             handleCommand(event.data.substring(4));
                         }
                     }
                 });
 
-                // NOVO: Escoitar via localStorage (fallback robusto para Flutter Web)
-                window.addEventListener("storage", function (event) {
-                    if (event.key === 'score_to_load' && event.newValue) {
-                        console.log("Score received via localStorage event");
-                        loadScore(event.newValue);
-                    }
-                    if (event.key === 'sf2_to_load' && event.newValue) {
-                        console.log("SF2 received via localStorage event");
-                        loadSoundFont(event.newValue);
-                    }
-                    if (event.key === 'osmd_command' && event.newValue) {
-                        handleCommand(event.newValue);
-                        // Limpamos para que o seguinte comando se detecte
-                        localStorage.removeItem('osmd_command');
-                    }
-                });
-
-                // Comprobar se xa hai algo en localStorage ao arrincar
-                const pending = localStorage.getItem('score_to_load');
-                if (pending) {
-                    console.log("Found pending score in localStorage");
-                    loadScore(pending);
-                }
-
-                const pendingSF2 = localStorage.getItem('sf2_to_load');
-                if (pendingSF2) {
-                    loadSoundFont(pendingSF2);
-                }
-
-                const pendingCmd = localStorage.getItem('osmd_command');
-                if (pendingCmd) {
-                    handleCommand(pendingCmd);
-                    localStorage.removeItem('osmd_command');
-                }
-
                 // Notificar a Flutter que estamos listos
-                if (window.parent) {
-                    window.parent.postMessage("OSMD_READY", "*");
-                }
+                notifyFlutter("OSMD_READY");
+
+                // Fallback para Web: Escoitar cambios en localStorage
+                setInterval(() => {
+                    const score = localStorage.getItem('score_to_load');
+                    if (score) {
+                        localStorage.removeItem('score_to_load');
+                        loadScore(score);
+                    }
+                    const cmd = localStorage.getItem('osmd_command');
+                    if (cmd) {
+                        localStorage.removeItem('osmd_command');
+                        handleCommand(cmd);
+                    }
+                    const sf2 = localStorage.getItem('sf2_to_load');
+                    if (sf2) {
+                        localStorage.removeItem('sf2_to_load');
+                        loadSoundFont(sf2);
+                    }
+                }, 300);
+
             } catch (e) {
                 console.error("Error initializing OSMD:", e);
                 document.getElementById("status").innerHTML = "Error: " + e.message;
@@ -330,12 +264,10 @@
             const cursorRect = osmd.cursor.cursorElement.getBoundingClientRect();
             const viewportHeight = window.innerHeight;
 
-            // Se o cursor está preto do final da pantalla, faga un scroll suave
             if (cursorRect.bottom > viewportHeight - 150) {
                 window.scrollBy({ top: 150, behavior: 'smooth' });
             }
 
-            // Se o cursor está por riba do viewport (ex. despois de saltar de paxina)
             if (cursorRect.top < 50) {
                 osmd.cursor.cursorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
@@ -344,27 +276,25 @@
         async function loadSoundFont(base64Data) {
             if (!audioPlayer) return;
             try {
-                updateAudioStatus("Cargando gaita...", "loading");
                 const byteCharacters = atob(base64Data);
                 const byteNumbers = new Array(byteCharacters.length);
                 for (let i = 0; i < byteCharacters.length; i++) {
                     byteNumbers[i] = byteCharacters.charCodeAt(i);
                 }
                 const byteArray = new Uint8Array(byteNumbers);
-                // Usamos octet-stream para máxima compatibilidade
                 const blob = new Blob([byteArray], { type: 'application/octet-stream' });
                 const url = URL.createObjectURL(blob);
 
                 if (audioPlayer.setSoundFont) {
                     await audioPlayer.setSoundFont(url);
                     console.log("SoundFont Applied Successfully");
-                    updateAudioStatus("Gaita lista", "ready");
                 }
             } catch (e) {
                 console.error("SF2 Error:", e);
-                updateAudioStatus("Erro son", "error");
             }
         }
+
+        var lastSetSpeed = 1.0;
 
         async function loadScore(xmlString) {
             try {
@@ -373,7 +303,6 @@
                 document.getElementById("status").style.display = "block";
                 document.getElementById("status").innerHTML = "Cargando partitura...";
 
-                // 1. Configurar OSMD
                 const color = (currentTheme === 'dark') ? "#E9ECEF" : "#000000";
                 osmd.setOptions({ 
                     followRepetitions: true,
@@ -385,58 +314,57 @@
                 });
                 osmd.EngravingRules.RenderReplays = true;
 
-                // 2. Cargar en OSMD
                 await osmd.load(xmlString);
                 
-                // 3. Configuración post-carga e HACK de Repetiticións
                 if (osmd.Sheet) {
-                    if (!osmd.Sheet.DefaultTempoBPM) osmd.Sheet.DefaultTempoBPM = 100;
-                    
-                    // UNIFICAR REPETICIÓNS (Hack para diferentes extensións de OSMD)
-                    const reps = osmd.Sheet.Repetitions || osmd.Sheet.repetitions || [];
-                    if (reps.length === 0 && osmd.Sheet.MusicPartManager && osmd.Sheet.MusicPartManager.Repetitions) {
-                        console.log("Using MusicPartManager repetitions fallback");
-                        osmd.Sheet.repetitions = osmd.Sheet.MusicPartManager.Repetitions;
+                    // HEURÍSTICA DE TEMPO: Dotted quarter vs Quarter note interpretation.
+                    if (osmd.Sheet.DefaultTempoBPM) {
+                        let bpm = osmd.Sheet.DefaultTempoBPM;
+                        console.log("Original OSMD BPM:", bpm);
+                        
+                        const source = osmd.Sheet.SourceStructure;
+                        if (source && source.measures && source.measures.length > 0) {
+                            const firstMeasure = source.measures[0];
+                            if (firstMeasure && firstMeasure.ActiveTimeSignature) {
+                                const ts = firstMeasure.ActiveTimeSignature;
+                                if (ts.Numerator === 6 && ts.Denominator === 8 && bpm < 90) {
+                                    console.log("Applying 6/8 tempo correction (x1.5)");
+                                    osmd.Sheet.DefaultTempoBPM = bpm * 1.5;
+                                }
+                            }
+                        }
                     } else {
-                        osmd.Sheet.repetitions = reps;
+                        osmd.Sheet.DefaultTempoBPM = 110;
                     }
+                    
+                    const reps = osmd.Sheet.Repetitions || osmd.Sheet.repetitions || [];
+                    osmd.Sheet.repetitions = (reps.length === 0 && osmd.Sheet.MusicPartManager) 
+                        ? osmd.Sheet.MusicPartManager.Repetitions 
+                        : reps;
                     osmd.Sheet.Repetitions = osmd.Sheet.repetitions;
 
-                    // Forzar MIDI (Fallback para o player)
                     if (osmd.Sheet.Instruments) {
-                        osmd.Sheet.Instruments.forEach(inst => {
-                            inst.MidiInstrumentId = 0; 
-                        });
+                        osmd.Sheet.Instruments.forEach(inst => inst.MidiInstrumentId = 0);
                     }
                 }
 
-                // 4. Renderizar
                 osmd.render();
 
-                // 5. Sincronizar Audio (Delay maior para seguridade en 1.9.7)
                 setTimeout(async () => {
                     try {
-                        if (!audioPlayer) {
-                            console.warn("AudioPlayer not initialized yet, waiting...");
-                            setTimeout(() => loadScore(xmlString), 500);
-                            return;
-                        }
+                        if (!audioPlayer) return;
                         await audioPlayer.loadScore(osmd);
                         
-                        // Forzar repeticións no player
                         audioPlayer.followRepetitions = true;
                         if (audioPlayer.hasOwnProperty('iterateRepeats')) audioPlayer.iterateRepeats = true;
 
-                        // Cargar SF2 se existe
-                        const pendingSF2 = localStorage.getItem('sf2_to_load');
-                        if (pendingSF2) await loadSoundFont(pendingSF2);
-                        
+                        audioPlayer.playbackSpeed = lastSetSpeed;
+                        if (audioPlayer.updatePlaybackSpeed) audioPlayer.updatePlaybackSpeed(lastSetSpeed);
+
                         document.getElementById("status").style.display = "none";
                         updateAudioStatus("Listo", "ready");
-                        
                     } catch (audioErr) {
                         console.error("Audio Sync Error:", audioErr);
-                        updateAudioStatus("Erro de sincronización", "error");
                     }
                 }, 1000);
 
@@ -446,9 +374,7 @@
             }
         }
 
-        // Inicializar ao cargar
         window.onload = initOSMD;
     </script>
 </body>
-
 </html>
